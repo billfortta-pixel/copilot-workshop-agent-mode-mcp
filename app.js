@@ -7,6 +7,7 @@ const addButton = document.getElementById('add-button');
 const list = document.getElementById('todo-list');
 const emptyState = document.getElementById('empty-state');
 const remainingCount = document.getElementById('remaining-count');
+const clearCompletedButton = document.getElementById('clear-completed');
 const storageError = document.getElementById('storage-error');
 const themeError = document.getElementById('theme-error');
 const themeButton = document.getElementById('theme-button');
@@ -162,6 +163,7 @@ function render() {
   }
   const remaining = todos.filter((todo) => !todo.completed).length;
   remainingCount.textContent = `未完成:${remaining} 項`;
+  clearCompletedButton.disabled = remaining === todos.length;
 }
 
 form.addEventListener('submit', (event) => {
@@ -172,6 +174,13 @@ form.addEventListener('submit', (event) => {
   if (updateTodos([...todos, { text, completed: false }])) {
     input.value = '';
     input.focus();
+  }
+});
+
+clearCompletedButton.addEventListener('click', () => {
+  if (!todos.some((todo) => todo.completed)) return;
+  if (window.confirm('確定要清除所有已完成的待辦事項嗎？此操作無法復原。')) {
+    if (updateTodos(todos.filter((todo) => !todo.completed))) input.focus();
   }
 });
 
