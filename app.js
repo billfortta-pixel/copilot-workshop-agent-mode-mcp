@@ -9,6 +9,7 @@ const emptyState = document.getElementById('empty-state');
 const remainingCount = document.getElementById('remaining-count');
 const clearCompletedButton = document.getElementById('clear-completed');
 const storageError = document.getElementById('storage-error');
+const filterNotice = document.getElementById('filter-notice');
 const themeError = document.getElementById('theme-error');
 const themeButton = document.getElementById('theme-button');
 const filterButtons = document.querySelectorAll('.filter-button');
@@ -99,6 +100,7 @@ function updateTodos(nextTodos) {
 
   todos = nextTodos;
   storageError.hidden = true;
+  filterNotice.textContent = '';
   render();
   return true;
 }
@@ -127,6 +129,7 @@ function render() {
         if (updatedItem) {
           updatedItem.focus();
         } else {
+          filterNotice.textContent = '項目仍在，只是被篩選條件隱藏；切換至「全部」即可查看。';
           document.querySelector('.filter-button[aria-pressed="true"]').focus();
         }
       } else {
@@ -187,6 +190,7 @@ clearCompletedButton.addEventListener('click', () => {
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     currentFilter = button.dataset.filter;
+    filterNotice.textContent = '';
     filterButtons.forEach((filterButton) => {
       filterButton.setAttribute('aria-pressed', String(filterButton === button));
     });
