@@ -11,7 +11,10 @@
   <main class="app">
     <header class="app-header">
       <p class="eyebrow">MY TO-DO LIST</p>
-      <h1>我的待辦清單</h1>
+      <div class="title-row">
+        <h1>我的待辦清單</h1>
+        <button id="theme-button" class="theme-button" type="button">🌙 深色模式</button>
+      </div>
       <p class="subtitle">把想做的事記下來，慢慢完成。</p>
     </header>
 
@@ -21,6 +24,13 @@
       <button id="add-button" type="submit">新增</button>
     </form>
 
+    <div class="filters" role="group" aria-label="篩選待辦事項">
+      <button type="button" class="filter-button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="filter-button" data-filter="active" aria-pressed="false">未完成</button>
+      <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">已完成</button>
+    </div>
+
+    <p id="theme-error" class="storage-error" role="alert" hidden></p>
     <p id="storage-error" class="storage-error" role="alert" hidden></p>
     <ul id="todo-list" class="todo-list"></ul>
     <p id="empty-state" class="empty-state">還沒有任何待辦事項,新增一個吧!</p>

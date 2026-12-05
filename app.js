@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'todo-list-items';
+const THEME_KEY = 'todo-list-theme';
 
 const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
@@ -7,8 +8,58 @@ const list = document.getElementById('todo-list');
 const emptyState = document.getElementById('empty-state');
 const remainingCount = document.getElementById('remaining-count');
 const storageError = document.getElementById('storage-error');
+const themeError = document.getElementById('theme-error');
+const themeButton = document.getElementById('theme-button');
+const filterButtons = document.querySelectorAll('.filter-button');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 let todos = [];
+let currentFilter = 'all';
+let selectedTheme = null;
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === 'dark' ? '☀️ 淺色模式' : '🌙 深色模式';
+}
+
+function showThemeError(message, error) {
+  console.error(message, error);
+  themeError.textContent = message;
+  themeError.hidden = false;
+}
+
+function initializeTheme() {
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme !== null && savedTheme !== 'light' && savedTheme !== 'dark') {
+      throw new Error('主題資料格式不正確');
+    }
+    selectedTheme = savedTheme;
+  } catch (error) {
+    showThemeError('無法讀取深色模式設定，請確認瀏覽器儲存空間可用且設定格式正確。', error);
+    themeButton.disabled = true;
+  }
+  applyTheme(selectedTheme || (systemTheme.matches ? 'dark' : 'light'));
+}
+
+themeButton.addEventListener('click', () => {
+  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem(THEME_KEY, nextTheme);
+  } catch (error) {
+    showThemeError('無法儲存深色模式設定，請確認瀏覽器儲存空間可用後再試。', error);
+    return;
+  }
+  selectedTheme = nextTheme;
+  themeError.hidden = true;
+  applyTheme(selectedTheme);
+});
+
+systemTheme.addEventListener('change', (event) => {
+  if (selectedTheme === null) applyTheme(event.matches ? 'dark' : 'light');
+});
+
+initializeTheme();
 
 function showStorageError(message, error) {
   console.error(message, error);
@@ -55,8 +106,12 @@ function render() {
   list.replaceChildren();
 
   todos.forEach((todo, index) => {
+    if (currentFilter === 'active' && todo.completed) return;
+    if (currentFilter === 'completed' && !todo.completed) return;
+
     const item = document.createElement('li');
     item.className = todo.completed ? 'todo-item completed' : 'todo-item';
+    item.dataset.index = index;
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -67,7 +122,12 @@ function render() {
         entryIndex === index ? { ...entry, completed: checkbox.checked } : entry
       );
       if (updateTodos(nextTodos)) {
-        list.children[index].querySelector('input').focus();
+        const updatedItem = list.querySelector(`[data-index="${index}"] input`);
+        if (updatedItem) {
+          updatedItem.focus();
+        } else {
+          document.querySelector('.filter-button[aria-pressed="true"]').focus();
+        }
       } else {
         checkbox.checked = todo.completed;
       }
@@ -92,7 +152,14 @@ function render() {
     list.append(item);
   });
 
-  emptyState.hidden = todos.length > 0;
+  emptyState.hidden = list.children.length > 0;
+  if (currentFilter === 'active') {
+    emptyState.textContent = '沒有未完成的待辦事項。';
+  } else if (currentFilter === 'completed') {
+    emptyState.textContent = '沒有已完成的待辦事項。';
+  } else {
+    emptyState.textContent = '還沒有任何待辦事項,新增一個吧!';
+  }
   const remaining = todos.filter((todo) => !todo.completed).length;
   remainingCount.textContent = `未完成:${remaining} 項`;
 }
@@ -108,11 +175,22 @@ form.addEventListener('submit', (event) => {
   }
 });
 
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+    filterButtons.forEach((filterButton) => {
+      filterButton.setAttribute('aria-pressed', String(filterButton === button));
+    });
+    render();
+  });
+});
+
 if (loadTodos()) {
   render();
 } else {
   input.disabled = true;
   addButton.disabled = true;
+  filterButtons.forEach((button) => { button.disabled = true; });
   emptyState.hidden = true;
   remainingCount.hidden = true;
 }
