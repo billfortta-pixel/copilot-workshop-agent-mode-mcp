@@ -233,6 +233,15 @@ input:disabled {
   color: var(--danger);
 }
 
+.filter-notice:not(:empty) {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+
+.filter-notice:empty {
+  margin: 0;
+}
+
 .app-footer {
   margin-top: 20px;
   padding-top: 16px;
